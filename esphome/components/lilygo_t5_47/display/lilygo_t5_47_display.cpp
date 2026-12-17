@@ -1,5 +1,7 @@
 #include <cinttypes>
 #include "lilygo_t5_47_display.h"
+#include <esp_idf_version.h>
+#include <esp_sleep.h>
 
 #include "esphome/core/log.h"
 #include <string.h>
@@ -32,7 +34,14 @@ void LilygoT547Display::fill(Color color) { eink_buffer_set(fb, convert_color(co
 void LilygoT547Display::setup() {
   eink_init();
 
-  if (esp_sleep_get_wakeup_cause() == ESP_SLEEP_WAKEUP_UNDEFINED || full_update_countdown_ >= this->full_update_every_) {
+#if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(6, 0, 0)
+  // ESP-IDF 6 deprecates esp_sleep_get_wakeup_cause(); its replacement returns a bitmap of causes, 0 = not woken
+  // from sleep (power-on or reset)
+  const bool cold_boot = esp_sleep_get_wakeup_causes() == 0;
+#else
+  const bool cold_boot = esp_sleep_get_wakeup_cause() == ESP_SLEEP_WAKEUP_UNDEFINED;
+#endif
+  if (cold_boot || full_update_countdown_ >= this->full_update_every_) {
     ESP_LOGD(TAG, "Resetting periodic full update countdown to 0.");
     full_update_countdown_ = 0;
   } else {
