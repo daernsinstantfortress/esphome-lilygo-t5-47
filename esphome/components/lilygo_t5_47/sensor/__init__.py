@@ -32,7 +32,7 @@ async def to_code(config):
     await cg.register_component(var, config)
     await sensor.register_sensor(var, config)
 
-    cg.add_library("https://github.com/daernsinstantfortress/epdiy.git#esp-idf-6", None)
+    cg.add_library("https://github.com/daernsinstantfortress/epdiy.git#c74ff64ae53b640ab781f7ae39f4ef1bcaf77403", None)
 
     cg.add_build_flag("-DCONFIG_EPD_DISPLAY_TYPE_ED047TC1")
     cg.add_build_flag("-DCONFIG_EPD_BOARD_REVISION_LILYGO_T5_47")
